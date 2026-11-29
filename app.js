@@ -419,9 +419,11 @@
   }
 
   // Verify stays dimmed until the field holds exactly six digits.
+  function faDigits() { return faInput.value.replace(/\D/g, '').slice(0, 6); }
+
   function syncFaVerify() {
     if (!faVerify) return;
-    var ready = faInput.value.length === 6;
+    var ready = faDigits().length === 6;
     faVerify.disabled = !ready;
     faVerify.classList.toggle('opacity-[0.5]', !ready);
   }
@@ -448,10 +450,16 @@
 
   if (faInput) {
     faInput.addEventListener('input', function () {
-      var digits = faInput.value.replace(/\D/g, '').slice(0, 6);
+      var digits = faDigits();
       faInput.value = digits;
       clearFaCodeError();
       syncFaVerify();
+    });
+    // Enter in the field presses Verify, like the real dialog.
+    faInput.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.keyCode !== 13) return;
+      e.preventDefault();
+      if (faDigits().length === 6 && faVerify && !faVerify.disabled) submitFa(faDigits());
     });
   }
 
