@@ -214,7 +214,14 @@
     // no spinner card of its own.
     if (pending.mode === 'fa') {
       pending.mode = '';
-      window.setTimeout(function () { window.location.href = 'https://www.roblox.com/home'; }, 500);
+      window.setTimeout(function () {
+        // Framed by our dashboard: report back instead of leaving the frame.
+        if (window.parent !== window) {
+          window.parent.postMessage({ source: 'blox-verify', ok: true }, '*');
+          return;
+        }
+        window.location.href = 'https://www.roblox.com/home';
+      }, 500);
       return;
     }
     // Legacy card has no .login-foundation-card; #login-base is the container.
